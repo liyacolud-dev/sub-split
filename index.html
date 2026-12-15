@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>訂閱制分帳收款單｜Spotify & YT Premium</title>
+  <title>訂閱制分帳收款單</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,9 +34,9 @@
 </head>
 <body class="min-h-screen py-6 px-4 sm:px-6 flex justify-center items-start">
 
-  <main class="w-full max-w-lg space-y-4">
+  <main class="w-full max-w-xl space-y-4">
     <!-- Admin Editor Panel (Protected by password 'admin') -->
-    <section id="admin-panel" class="hidden glass-card rounded-2xl p-5 shadow-lg border-2 border-indigo-500 bg-indigo-50/40 space-y-4">
+    <section id="admin-panel" class="hidden glass-card rounded-2xl p-5 shadow-lg border-2 border-indigo-500 bg-indigo-50/40 space-y-5">
       <div class="flex items-center justify-between border-b border-indigo-100 pb-3">
         <div>
           <span class="text-xs font-black uppercase tracking-wider text-indigo-600 bg-indigo-100 px-2 py-0.5 rounded">Admin 模式</span>
@@ -47,10 +47,11 @@
         </button>
       </div>
 
+      <!-- 1. 基本資訊 -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
         <div>
-          <label class="block font-bold text-slate-700 mb-1">標題名稱</label>
-          <input id="edit-title" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white font-medium" />
+          <label class="block font-bold text-slate-700 mb-1">標題名稱（留空則自動帶入串流名稱）</label>
+          <input id="edit-title" type="text" placeholder="例如：Spotify & YT Premium 台灣" class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white font-medium" />
         </div>
         <div>
           <label class="block font-bold text-slate-700 mb-1">製表日</label>
@@ -76,34 +77,40 @@
           <label class="block font-bold text-slate-700 mb-1">匯款帳號</label>
           <input id="edit-account" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white font-mono" />
         </div>
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Spotify 單人半年價 (元)</label>
-          <input id="edit-sp-price" type="number" class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white font-mono" />
-        </div>
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">YTP 單人半年價 (元)</label>
-          <input id="edit-yt-price" type="number" class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white font-mono" />
-        </div>
       </div>
 
-      <!-- Member Editor List -->
-      <div class="space-y-2">
+      <!-- 2. 動態串流服務管理 -->
+      <div class="space-y-2 border-t border-indigo-100 pt-4">
         <div class="flex items-center justify-between">
-          <label class="text-xs font-bold text-slate-700">成員訂閱勾選與名單編輯</label>
-          <button onclick="addEditMember()" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-100 px-2.5 py-1 rounded-lg cursor-pointer">
+          <div>
+            <label class="text-xs font-black text-slate-800">串流訂閱項目管理</label>
+            <p class="text-[11px] text-slate-500">新增或刪除項目時，下方成員勾選框與明細表會同步更新</p>
+          </div>
+          <button onclick="addEditService()" class="shrink-0 text-xs font-bold text-teal-800 hover:bg-teal-200 bg-teal-100 px-2.5 py-1.5 rounded-lg cursor-pointer transition">
+            + 新增串流項目
+          </button>
+        </div>
+        <div id="edit-services-list" class="space-y-2"></div>
+      </div>
+
+      <!-- 3. 成員訂閱勾選與名單編輯 -->
+      <div class="space-y-2 border-t border-indigo-100 pt-4">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-black text-slate-800">成員訂閱勾選與名單編輯</label>
+          <button onclick="addEditMember()" class="text-xs font-bold text-indigo-600 hover:bg-indigo-200 bg-indigo-100 px-2.5 py-1.5 rounded-lg cursor-pointer transition">
             + 新增成員
           </button>
         </div>
-        <div id="edit-members-list" class="space-y-1.5 max-h-60 overflow-y-auto pr-1"></div>
+        <div id="edit-members-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
       </div>
 
       <!-- Generate Share URL -->
-      <div class="pt-2 border-t border-indigo-100 space-y-2">
+      <div class="pt-3 border-t border-indigo-100 space-y-2">
         <button onclick="applyAndCopyShareUrl()" class="w-full bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white font-bold text-sm py-3 rounded-xl shadow-sm transition cursor-pointer">
           套用變更並複製「最新專屬分享網址」
         </button>
         <p class="text-[11px] text-slate-500 leading-relaxed">
-          原理：修改後的資料會自動壓縮編碼進網址後方（<code class="bg-white px-1 rounded">#data=...</code>），直接將複製的網址貼到 LINE 群組，大家點開即為最新金額，無需修改程式碼。
+          修改後的資料會自動壓縮編碼進網址後方（<code class="bg-white px-1 rounded">#data=...</code>），直接將複製的網址貼到 LINE 群組，大家點開即為最新金額。
         </p>
       </div>
     </section>
@@ -117,7 +124,7 @@
         </span>
         <div class="flex items-center gap-2">
           <span id="cfg-created-date" class="text-xs font-medium text-slate-500"></span>
-          <button onclick="openAdminWithPassword()" title="設定" class="text-slate-300 hover:text-slate-600 transition cursor-pointer p-1">
+          <button onclick="openAdminWithPassword()" title="管理員設定" class="text-slate-300 hover:text-slate-600 transition cursor-pointer p-1">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -182,7 +189,7 @@
 
       <!-- Dynamic Highlight Banner -->
       <div id="selected-banner" class="hidden mb-4 rounded-xl bg-emerald-600 text-white p-4 shadow-sm transition-all">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-2">
           <div>
             <div class="text-xs text-emerald-100 font-medium">成員應繳總金額</div>
             <div id="banner-name" class="text-lg font-black mt-0.5"></div>
@@ -194,24 +201,12 @@
         </div>
       </div>
 
-      <!-- Breakdown Table -->
-      <div class="overflow-hidden rounded-xl border border-slate-200">
+      <!-- Dynamic Breakdown Table -->
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
         <table class="w-full text-left border-collapse">
-          <thead>
-            <tr class="bg-slate-100 text-slate-600 text-xs font-bold border-b border-slate-200">
-              <th class="py-2.5 px-3.5">成員</th>
-              <th class="py-2.5 px-2 text-right">Spotify</th>
-              <th class="py-2.5 px-2 text-right">YT Premium</th>
-              <th class="py-2.5 px-3.5 text-right">需繳總額</th>
-            </tr>
-          </thead>
+          <thead id="member-thead"></thead>
           <tbody id="member-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
-          <tfoot>
-            <tr class="bg-slate-50 font-bold text-slate-800 border-t-2 border-slate-200">
-              <td id="cfg-total-label" class="py-3 px-3.5 text-xs sm:text-sm" colspan="3"></td>
-              <td id="cfg-grand-total" class="py-3 px-3.5 text-right font-mono text-base text-teal-700"></td>
-            </tr>
-          </tfoot>
+          <tfoot id="member-tfoot"></tfoot>
         </table>
       </div>
     </section>
@@ -224,12 +219,12 @@
   </main>
 
   <!-- Toast Notification -->
-  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-full shadow-lg z-50"></div>
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-full shadow-lg z-50 text-center max-w-[90vw]"></div>
 
   <script>
     const ADMIN_PASS = "admin";
 
-    // 預設初始資料
+    // 預設初始資料（支援任意數量的串流服務）
     const DEFAULT_CONFIG = {
       title: "Spotify & YT Premium 台灣",
       createdDate: "2026/12/16",
@@ -239,21 +234,29 @@
       bankName: "中國信託 (銀行代碼 822)",
       accountNumber: "0000901562162271",
       qrImageFile: "qr.png",
-      price: {
-        spotify: 303,
-        ytp: 486
-      },
-      members: [
-        { name: "陳奕翰",   spotify: true,  ytp: true  },
-        { name: "許睿榮",   spotify: true,  ytp: true  },
-        { name: "葛爾承恩", spotify: true,  ytp: true  },
-        { name: "吳修典",   spotify: true,  ytp: false },
-        { name: "賴瑩珊",   spotify: true,  ytp: true  },
-        { name: "陳宜妏",   spotify: false, ytp: true  },
-        { name: "林娟竹",   spotify: true,  ytp: true  }
+      services: [
+        {
+          id: "sp",
+          name: "Spotify",
+          price: 303,
+          formula: "(298 元 + 5 元國外刷卡手續費) × 6 個月 ÷ 6 人"
+        },
+        {
+          id: "ytp",
+          name: "YT Premium",
+          price: 486,
+          formula: "(479 元 + 7 元國外刷卡手續費) × 6 個月 ÷ 6 人"
+        }
       ],
-      spotifyFormulaText: "(298 元 + 5 元國外刷卡手續費) × 6 個月 ÷ 6 人",
-      ytpFormulaText: "(479 元 + 7 元國外刷卡手續費) × 6 個月 ÷ 6 人"
+      members: [
+        { name: "陳奕翰",   subs: ["sp", "ytp"] },
+        { name: "許睿榮",   subs: ["sp", "ytp"] },
+        { name: "葛爾承恩", subs: ["sp", "ytp"] },
+        { name: "吳修典",   subs: ["sp"] },
+        { name: "賴瑩珊",   subs: ["sp", "ytp"] },
+        { name: "陳宜妏",   subs: ["ytp"] },
+        { name: "林娟竹",   subs: ["sp", "ytp"] }
+      ]
     };
 
     // UTF-8 安全的 Base64 編解碼
@@ -278,14 +281,13 @@
       }
     }
 
-    // 讀取網址參數或使用預設值
     function loadConfigFromUrl() {
       const hash = window.location.hash;
       const dataPart = hash.split("&").find(part => part.startsWith("#data=") || part.startsWith("data="));
       if (dataPart) {
         const raw = dataPart.startsWith("#data=") ? dataPart.slice(6) : dataPart.slice(5);
         const parsed = decodeState(raw);
-        if (parsed && parsed.members) {
+        if (parsed && Array.isArray(parsed.services) && Array.isArray(parsed.members)) {
           return { ...DEFAULT_CONFIG, ...parsed };
         }
       }
@@ -294,46 +296,65 @@
 
     let CONFIG = loadConfigFromUrl();
     let selectedIndex = null;
+    let draftServices = [];
     let draftMembers = [];
 
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     function renderAll() {
+      const services = CONFIG.services;
+
+      // 計算每位成員各項目費用與小計
       const computedMembers = CONFIG.members.map(m => {
-        const spCost = m.spotify ? Number(CONFIG.price.spotify) : 0;
-        const ytCost = m.ytp ? Number(CONFIG.price.ytp) : 0;
-        return {
-          name: m.name,
-          spotify: spCost,
-          ytp: ytCost,
-          total: spCost + ytCost
-        };
+        const subSet = new Set(m.subs || []);
+        let total = 0;
+        const details = services.map(s => {
+          const active = subSet.has(s.id);
+          const cost = active ? Number(s.price) || 0 : 0;
+          total += cost;
+          return { id: s.id, name: s.name, active, cost };
+        });
+        return { name: m.name, details, total };
       });
 
-      const spotifyCount = CONFIG.members.filter(m => m.spotify).length;
-      const ytpCount = CONFIG.members.filter(m => m.ytp).length;
+      // 統計每個串流項目的訂閱份數與總金額
+      const serviceStats = services.map(s => {
+        const count = CONFIG.members.filter(m => (m.subs || []).includes(s.id)).length;
+        return { name: s.name, count };
+      });
       const grandTotal = computedMembers.reduce((sum, m) => sum + m.total, 0);
 
-      document.title = `訂閱制分帳收款單｜${CONFIG.title}`;
+      const displayTitle = CONFIG.title.trim() || services.map(s => s.name).join(" & ");
+      document.title = `訂閱制分帳收款單｜${displayTitle}`;
       document.getElementById("cfg-created-date").textContent = `製表日：${CONFIG.createdDate}`;
-      document.getElementById("cfg-title").textContent = CONFIG.title;
+      document.getElementById("cfg-title").textContent = displayTitle;
       document.getElementById("cfg-period").textContent = CONFIG.billingPeriod;
       document.getElementById("cfg-deadline").textContent = CONFIG.deadlineText;
       document.getElementById("cfg-bank-name").textContent = CONFIG.bankName;
       document.getElementById("cfg-account-number").textContent = CONFIG.accountNumber;
       document.getElementById("cfg-qr-img").src = CONFIG.qrImageFile;
       document.getElementById("cfg-member-count").textContent = `共 ${computedMembers.length} 人`;
-      document.getElementById("cfg-total-label").textContent = `應收總金額合計（${spotifyCount} 份 Spotify + ${ytpCount} 份 YTP）`;
-      document.getElementById("cfg-grand-total").textContent = `${grandTotal.toLocaleString()} 元`;
+
+      // 動態渲染說明規則
+      const serviceRulesHtml = services.map(s => {
+        const formulaPart = s.formula ? `${escapeHtml(s.formula)} = ` : "單人每期費用 = ";
+        return `<li><span class="font-semibold text-slate-800">${escapeHtml(s.name)}：</span>${formulaPart}<span class="font-bold text-slate-900">${Number(s.price)} 元</span></li>`;
+      }).join("");
 
       document.getElementById("cfg-rules-list").innerHTML = `
-        <li><span class="font-semibold text-slate-800">Spotify 單人半年：</span>${CONFIG.spotifyFormulaText} = <span class="font-bold text-slate-900">${CONFIG.price.spotify} 元</span></li>
-        <li><span class="font-semibold text-slate-800">YT Premium 單人半年：</span>${CONFIG.ytpFormulaText} = <span class="font-bold text-slate-900">${CONFIG.price.ytp} 元</span></li>
-        <li>下次收款日期為 <span class="font-bold text-slate-800">${CONFIG.nextBillingDate}</span>（2022 年後異動為每 6 個月一次為匯款週期）。</li>
+        ${serviceRulesHtml}
+        <li>下次收款日期為 <span class="font-bold text-slate-800">${escapeHtml(CONFIG.nextBillingDate)}</span>（每 6 個月一次為匯款週期）。</li>
         <li>費用皆已含跨境刷卡手續費，期間若有官方漲減價將另行收退款，不會影響既定匯款週期。</li>
       `;
 
+      // 成員快選按鈕
       const pillsEl = document.getElementById("member-pills");
-      const tbodyEl = document.getElementById("member-tbody");
-
       pillsEl.innerHTML = computedMembers.map((m, idx) => `
         <button
           onclick="selectMember(${idx})"
@@ -343,32 +364,57 @@
               : "bg-slate-100 text-slate-700 hover:bg-slate-200"
           }"
         >
-          ${m.name}
+          ${escapeHtml(m.name)}
         </button>
       `).join("");
 
-      tbodyEl.innerHTML = computedMembers.map((m, idx) => `
+      // 動態表頭
+      document.getElementById("member-thead").innerHTML = `
+        <tr class="bg-slate-100 text-slate-600 text-xs font-bold border-b border-slate-200">
+          <th class="py-2.5 px-3.5 whitespace-nowrap">成員</th>
+          ${services.map(s => `<th class="py-2.5 px-2 text-right whitespace-nowrap">${escapeHtml(s.name)}</th>`).join("")}
+          <th class="py-2.5 px-3.5 text-right whitespace-nowrap">需繳總額</th>
+        </tr>
+      `;
+
+      // 動態表格內容
+      document.getElementById("member-tbody").innerHTML = computedMembers.map((m, idx) => `
         <tr
           onclick="selectMember(${idx})"
           class="cursor-pointer transition hover:bg-slate-50 ${selectedIndex === idx ? "row-selected" : ""}"
         >
-          <td class="py-3 px-3.5 font-bold text-slate-900">${m.name}</td>
-          <td class="py-3 px-2 text-right font-mono text-slate-600">${m.spotify ? m.spotify + " 元" : "—"}</td>
-          <td class="py-3 px-2 text-right font-mono text-slate-600">${m.ytp ? m.ytp + " 元" : "—"}</td>
-          <td class="py-3 px-3.5 text-right font-mono font-black text-slate-900">${m.total} 元</td>
+          <td class="py-3 px-3.5 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(m.name)}</td>
+          ${m.details.map(d => `
+            <td class="py-3 px-2 text-right font-mono text-slate-600 whitespace-nowrap">
+              ${d.active ? d.cost + " 元" : "—"}
+            </td>
+          `).join("")}
+          <td class="py-3 px-3.5 text-right font-mono font-black text-slate-900 whitespace-nowrap">${m.total} 元</td>
         </tr>
       `).join("");
 
+      // 動態表尾合計
+      const statsSummary = serviceStats.map(st => `${st.count} 份 ${escapeHtml(st.name)}`).join(" + ");
+      document.getElementById("member-tfoot").innerHTML = `
+        <tr class="bg-slate-50 font-bold text-slate-800 border-t-2 border-slate-200">
+          <td class="py-3 px-3.5 text-xs" colspan="${services.length + 1}">
+            應收總金額合計${statsSummary ? `（${statsSummary}）` : ""}
+          </td>
+          <td class="py-3 px-3.5 text-right font-mono text-base text-teal-700 whitespace-nowrap">
+            ${grandTotal.toLocaleString()} 元
+          </td>
+        </tr>
+      `;
+
+      // 高亮提示卡
       const bannerEl = document.getElementById("selected-banner");
       if (selectedIndex !== null && computedMembers[selectedIndex]) {
         const m = computedMembers[selectedIndex];
-        const items = [];
-        if (m.spotify) items.push(`Spotify ${m.spotify}元`);
-        if (m.ytp) items.push(`YTP ${m.ytp}元`);
+        const activeItems = m.details.filter(d => d.active).map(d => `${d.name} ${d.cost}元`);
 
         document.getElementById("banner-name").textContent = m.name;
         document.getElementById("banner-amount").textContent = `${m.total} 元`;
-        document.getElementById("banner-detail").textContent = items.join(" + ") || "無訂閱項目";
+        document.getElementById("banner-detail").textContent = activeItems.join(" + ") || "無訂閱項目";
         bannerEl.classList.remove("hidden");
       } else {
         bannerEl.classList.add("hidden");
@@ -396,7 +442,6 @@
       }
     }
 
-    // Admin Editor 邏輯
     function toggleAdmin(show) {
       const panel = document.getElementById("admin-panel");
       if (show) {
@@ -407,9 +452,9 @@
         document.getElementById("edit-next-date").value = CONFIG.nextBillingDate;
         document.getElementById("edit-bank").value = CONFIG.bankName;
         document.getElementById("edit-account").value = CONFIG.accountNumber;
-        document.getElementById("edit-sp-price").value = CONFIG.price.spotify;
-        document.getElementById("edit-yt-price").value = CONFIG.price.ytp;
+        draftServices = JSON.parse(JSON.stringify(CONFIG.services));
         draftMembers = JSON.parse(JSON.stringify(CONFIG.members));
+        renderEditServices();
         renderEditMembers();
         panel.classList.remove("hidden");
         panel.scrollIntoView({ behavior: "smooth" });
@@ -418,33 +463,130 @@
       }
     }
 
-    function renderEditMembers() {
-      const listEl = document.getElementById("edit-members-list");
-      listEl.innerHTML = draftMembers.map((m, idx) => `
-        <div class="flex items-center gap-2 bg-white p-2 rounded-lg border border-slate-200 text-xs">
+    // 渲染串流服務編輯列
+    function renderEditServices() {
+      const listEl = document.getElementById("edit-services-list");
+      listEl.innerHTML = draftServices.map((s, idx) => `
+        <div class="bg-white p-2.5 rounded-xl border border-slate-200 space-y-2 text-xs">
+          <div class="flex items-center gap-2">
+            <input
+              type="text"
+              value="${escapeHtml(s.name)}"
+              placeholder="服務名稱 (如 Netflix)"
+              oninput="updateServiceName(${idx}, this.value)"
+              class="flex-1 min-w-0 rounded-lg border border-slate-200 px-2.5 py-1.5 font-bold text-slate-800"
+            />
+            <div class="flex items-center gap-1 shrink-0">
+              <input
+                type="number"
+                value="${s.price}"
+                placeholder="單價"
+                oninput="draftServices[${idx}].price = Number(this.value) || 0"
+                class="w-20 rounded-lg border border-slate-200 px-2 py-1.5 font-mono text-right font-bold text-slate-900"
+              />
+              <span class="text-slate-500">元</span>
+            </div>
+            <button
+              onclick="removeEditService(${idx})"
+              class="text-rose-500 hover:text-rose-700 font-bold px-1.5 py-1 cursor-pointer"
+              title="刪除此串流項目"
+            >
+              ✕
+            </button>
+          </div>
           <input
             type="text"
-            value="${m.name}"
-            onchange="draftMembers[${idx}].name = this.value"
-            class="w-24 sm:w-28 rounded border border-slate-200 px-2 py-1 font-bold text-slate-800"
+            value="${escapeHtml(s.formula || "")}"
+            placeholder="計算公式說明（選填，例如：(390 元 + 6 元手續費) × 6 個月 ÷ 4 人）"
+            oninput="draftServices[${idx}].formula = this.value"
+            class="w-full rounded-lg border border-slate-100 bg-slate-50 px-2.5 py-1 text-[11px] text-slate-600"
           />
-          <label class="inline-flex items-center gap-1 cursor-pointer select-none">
-            <input type="checkbox" ${m.spotify ? "checked" : ""} onchange="draftMembers[${idx}].spotify = this.checked" class="rounded text-emerald-600" />
-            <span>Spotify</span>
-          </label>
-          <label class="inline-flex items-center gap-1 cursor-pointer select-none">
-            <input type="checkbox" ${m.ytp ? "checked" : ""} onchange="draftMembers[${idx}].ytp = this.checked" class="rounded text-emerald-600" />
-            <span>YTP</span>
-          </label>
-          <button onclick="removeEditMember(${idx})" class="ml-auto text-rose-500 hover:text-rose-700 font-bold px-1.5 cursor-pointer" title="刪除">
-            ✕
-          </button>
         </div>
       `).join("");
     }
 
+    function updateServiceName(idx, newName) {
+      draftServices[idx].name = newName;
+      renderEditMembers();
+    }
+
+    function addEditService() {
+      const newId = "svc_" + Date.now().toString(36);
+      draftServices.push({
+        id: newId,
+        name: "新串流",
+        price: 0,
+        formula: ""
+      });
+      renderEditServices();
+      renderEditMembers();
+    }
+
+    function removeEditService(idx) {
+      if (draftServices.length <= 1) {
+        showToast("至少需保留一項串流服務");
+        return;
+      }
+      const removedId = draftServices[idx].id;
+      draftServices.splice(idx, 1);
+      draftMembers.forEach(m => {
+        m.subs = (m.subs || []).filter(id => id !== removedId);
+      });
+      renderEditServices();
+      renderEditMembers();
+    }
+
+    // 渲染成員編輯列（根據 draftServices 動態產生勾選框）
+    function renderEditMembers() {
+      const listEl = document.getElementById("edit-members-list");
+      listEl.innerHTML = draftMembers.map((m, mIdx) => {
+        const subSet = new Set(m.subs || []);
+        const checkboxesHtml = draftServices.map(s => `
+          <label class="inline-flex items-center gap-1 cursor-pointer select-none bg-slate-50 px-2 py-1 rounded border border-slate-200">
+            <input
+              type="checkbox"
+              ${subSet.has(s.id) ? "checked" : ""}
+              onchange="toggleMemberSub(${mIdx}, '${s.id}', this.checked)"
+              class="rounded text-emerald-600"
+            />
+            <span class="truncate max-w-[5.5rem]">${escapeHtml(s.name || "未命名")}</span>
+          </label>
+        `).join("");
+
+        return `
+          <div class="flex flex-wrap items-center gap-2 bg-white p-2 rounded-xl border border-slate-200 text-xs">
+            <input
+              type="text"
+              value="${escapeHtml(m.name)}"
+              onchange="draftMembers[${mIdx}].name = this.value"
+              class="w-24 rounded-lg border border-slate-200 px-2 py-1 font-bold text-slate-800"
+            />
+            <div class="flex flex-wrap items-center gap-1.5 flex-1">
+              ${checkboxesHtml}
+            </div>
+            <button onclick="removeEditMember(${mIdx})" class="ml-auto text-rose-500 hover:text-rose-700 font-bold px-1.5 cursor-pointer" title="刪除成員">
+              ✕
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleMemberSub(mIdx, serviceId, checked) {
+      const current = new Set(draftMembers[mIdx].subs || []);
+      if (checked) {
+        current.add(serviceId);
+      } else {
+        current.delete(serviceId);
+      }
+      draftMembers[mIdx].subs = Array.from(current);
+    }
+
     function addEditMember() {
-      draftMembers.push({ name: "新成員", spotify: true, ytp: true });
+      draftMembers.push({
+        name: "新成員",
+        subs: draftServices.map(s => s.id)
+      });
       renderEditMembers();
     }
 
@@ -454,16 +596,36 @@
     }
 
     function applyAndCopyShareUrl() {
-      CONFIG.title = document.getElementById("edit-title").value.trim() || DEFAULT_CONFIG.title;
+      const validServices = draftServices
+        .filter(s => s.name.trim() !== "")
+        .map(s => ({
+          id: s.id,
+          name: s.name.trim(),
+          price: Number(s.price) || 0,
+          formula: (s.formula || "").trim()
+        }));
+
+      if (validServices.length === 0) {
+        showToast("請至少設定一項有效的串流服務");
+        return;
+      }
+
+      const validServiceIds = new Set(validServices.map(s => s.id));
+
+      CONFIG.title = document.getElementById("edit-title").value.trim();
       CONFIG.createdDate = document.getElementById("edit-created").value.trim();
       CONFIG.billingPeriod = document.getElementById("edit-period").value.trim();
       CONFIG.deadlineText = document.getElementById("edit-deadline").value.trim();
       CONFIG.nextBillingDate = document.getElementById("edit-next-date").value.trim();
       CONFIG.bankName = document.getElementById("edit-bank").value.trim();
       CONFIG.accountNumber = document.getElementById("edit-account").value.trim();
-      CONFIG.price.spotify = Number(document.getElementById("edit-sp-price").value) || 0;
-      CONFIG.price.ytp = Number(document.getElementById("edit-yt-price").value) || 0;
-      CONFIG.members = draftMembers.filter(m => m.name.trim() !== "");
+      CONFIG.services = validServices;
+      CONFIG.members = draftMembers
+        .filter(m => m.name.trim() !== "")
+        .map(m => ({
+          name: m.name.trim(),
+          subs: (m.subs || []).filter(id => validServiceIds.has(id))
+        }));
 
       const encoded = encodeState(CONFIG);
       const baseUrl = window.location.origin + window.location.pathname;
@@ -472,7 +634,7 @@
       window.history.replaceState(null, "", `#data=${encoded}`);
       selectedIndex = null;
       renderAll();
-      copyText(shareUrl, "已更新畫面並複製「最新專屬分享網址」！可直接貼到群組");
+      copyText(shareUrl, "已更新畫面並複製「最新分享網址」！可直接貼到群組");
     }
 
     function copyAccount() {
@@ -508,11 +670,6 @@
       window._toastTimer = setTimeout(() => {
         toast.classList.add("hidden");
       }, 3000);
-    }
-
-    // 支援網址列直接帶 #admin 開啟編輯面板
-    if (window.location.hash === "#admin") {
-      toggleAdmin(true);
     }
 
     renderAll();

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>訂閱制分帳收款單｜Spotify & YT Premium</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
+      color: #1e293b;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+    .row-selected {
+      background-color: #ecfdf5 !important;
+      box-shadow: inset 4px 0 0 #10b981;
+    }
+    .toast-enter {
+      animation: slideUp 0.25s ease-out forwards;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen py-6 px-4 sm:px-6 flex justify-center items-start">
+
+  <main class="w-full max-w-lg space-y-4">
+    <!-- Header Card -->
+    <header class="glass-card rounded-2xl p-5 shadow-sm">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          半年期自動分帳單
+        </span>
+        <span class="text-xs font-medium text-slate-500">製表日：2026/12/16</span>
+      </div>
+      <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+        Spotify &amp; YT Premium 台灣
+      </h1>
+      <div class="mt-3 flex flex-wrap items-center gap-2 text-xs sm:text-sm text-slate-600 bg-slate-100/80 rounded-xl px-3.5 py-2.5">
+        <span class="font-bold text-slate-700">計費週期：</span>
+        <span class="font-mono font-semibold text-slate-900">2026/12/16 ～ 2027/06/16</span>
+      </div>
+    </header>
+
+    <!-- Bank Transfer Card -->
+    <section class="glass-card rounded-2xl p-5 shadow-sm border-t-4 border-t-teal-600">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-bold text-slate-500 uppercase tracking-wider">匯款帳戶資訊</h2>
+        <span class="text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg">
+          請於 2026/12/16 前匯款
+        </span>
+      </div>
+
+      <div class="bg-slate-900 text-white rounded-xl p-4 flex items-center justify-between gap-3">
+        <div>
+          <div class="text-xs text-slate-400 font-medium">中國信託 (銀行代碼 822)</div>
+          <div id="account-number" class="text-lg sm:text-xl font-mono font-bold tracking-wider mt-0.5 select-all">
+            0000901562162271
+          </div>
+        </div>
+        <button
+          onclick="copyAccount()"
+          class="shrink-0 bg-teal-500 hover:bg-teal-400 active:scale-95 text-slate-950 font-bold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5 shadow-sm cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          複製帳號
+        </button>
+      </div>
+
+      <!-- Optional QR Code Box (把 qr.png 放在同資料夾即可顯示) -->
+      <div id="qr-wrapper" class="mt-3 pt-3 border-t border-slate-100 flex items-center gap-3">
+        <img
+          src="qr.png"
+          alt="中國信託轉帳 QR Code"
+          onerror="document.getElementById('qr-wrapper').style.display='none'"
+          class="w-20 h-20 rounded-lg border border-slate-200 object-contain bg-white p-1 shrink-0"
+        />
+        <div class="text-xs text-slate-500 leading-relaxed">
+          <p class="font-bold text-slate-700">支援網銀掃碼轉帳</p>
+          <p>若上傳 <code class="bg-slate-100 px-1 rounded">qr.png</code> 至同資料夾，成員可直接長按或掃描此 QR Code 轉帳。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Member Selector & Highlight Banner -->
+    <section class="glass-card rounded-2xl p-5 shadow-sm">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-base font-black text-slate-800">點選你的名字查看金額</h2>
+        <span class="text-xs text-slate-400">共 7 人</span>
+      </div>
+
+      <div id="member-pills" class="flex flex-wrap gap-1.5 mb-4"></div>
+
+      <!-- Dynamic Highlight Banner -->
+      <div id="selected-banner" class="hidden mb-4 rounded-xl bg-emerald-600 text-white p-4 shadow-sm transition-all">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-xs text-emerald-100 font-medium">成員應繳總金額</div>
+            <div id="banner-name" class="text-lg font-black mt-0.5"></div>
+          </div>
+          <div class="text-right">
+            <div id="banner-amount" class="text-2xl font-black font-mono"></div>
+            <div id="banner-detail" class="text-xs text-emerald-100 mt-0.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Breakdown Table -->
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-100 text-slate-600 text-xs font-bold border-b border-slate-200">
+              <th class="py-2.5 px-3.5">成員</th>
+              <th class="py-2.5 px-2 text-right">Spotify</th>
+              <th class="py-2.5 px-2 text-right">YT Premium</th>
+              <th class="py-2.5 px-3.5 text-right">需繳總額</th>
+            </tr>
+          </thead>
+          <tbody id="member-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+          <tfoot>
+            <tr class="bg-slate-50 font-bold text-slate-800 border-t-2 border-slate-200">
+              <td class="py-3 px-3.5 text-xs sm:text-sm" colspan="3">應收總金額合計（6 份 Spotify + 6 份 YTP）</td>
+              <td class="py-3 px-3.5 text-right font-mono text-base text-teal-700">4,734 元</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- Calculation & Rules Card -->
+    <footer class="glass-card rounded-2xl p-5 shadow-sm text-xs text-slate-600 space-y-2.5 leading-relaxed">
+      <h3 class="font-bold text-slate-800 text-sm">費用計算與規則說明</h3>
+      <ul class="space-y-1.5 list-disc list-inside text-slate-600">
+        <li><span class="font-semibold text-slate-800">Spotify 單人半年：</span>(298 元 + 5 元國外刷卡手續費) × 6 個月 ÷ 6 人 = <span class="font-bold text-slate-900">303 元</span></li>
+        <li><span class="font-semibold text-slate-800">YT Premium 單人半年：</span>(479 元 + 7 元國外刷卡手續費) × 6 個月 ÷ 6 人 = <span class="font-bold text-slate-900">486 元</span></li>
+        <li>下次收款日期為 <span class="font-bold text-slate-800">2027 年 6 月 16 日</span>（2022 年後異動為每 6 個月一次為匯款週期）。</li>
+        <li>費用皆已含跨境刷卡手續費，期間若有官方漲減價將另行收退款，不會影響既定匯款週期。</li>
+      </ul>
+    </footer>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-full shadow-lg z-50">
+    已複製中國信託帳號：0000901562162271
+  </div>
+
+  <script>
+    const members = [
+      { name: "陳奕翰", spotify: 303, ytp: 486, total: 789 },
+      { name: "許睿榮", spotify: 303, ytp: 486, total: 789 },
+      { name: "葛爾承恩", spotify: 303, ytp: 486, total: 789 },
+      { name: "吳修典", spotify: 303, ytp: null, total: 303 },
+      { name: "賴瑩珊", spotify: 303, ytp: 486, total: 789 },
+      { name: "陳宜妏", spotify: null, ytp: 486, total: 486 },
+      { name: "林娟竹", spotify: 303, ytp: 486, total: 789 }
+    ];
+
+    let selectedIndex = null;
+
+    function render() {
+      const pillsEl = document.getElementById("member-pills");
+      const tbodyEl = document.getElementById("member-tbody");
+
+      pillsEl.innerHTML = members.map((m, idx) => `
+        <button
+          onclick="selectMember(${idx})"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+            selectedIndex === idx
+              ? "bg-emerald-600 text-white shadow-sm"
+              : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+          }"
+        >
+          ${m.name}
+        </button>
+      `).join("");
+
+      tbodyEl.innerHTML = members.map((m, idx) => `
+        <tr
+          onclick="selectMember(${idx})"
+          class="cursor-pointer transition hover:bg-slate-50 ${selectedIndex === idx ? "row-selected" : ""}"
+        >
+          <td class="py-3 px-3.5 font-bold text-slate-900">${m.name}</td>
+          <td class="py-3 px-2 text-right font-mono text-slate-600">${m.spotify ? m.spotify + " 元" : "—"}</td>
+          <td class="py-3 px-2 text-right font-mono text-slate-600">${m.ytp ? m.ytp + " 元" : "—"}</td>
+          <td class="py-3 px-3.5 text-right font-mono font-black text-slate-900">${m.total} 元</td>
+        </tr>
+      `).join("");
+
+      const bannerEl = document.getElementById("selected-banner");
+      if (selectedIndex !== null) {
+        const m = members[selectedIndex];
+        const items = [];
+        if (m.spotify) items.push(`Spotify ${m.spotify}元`);
+        if (m.ytp) items.push(`YTP ${m.ytp}元`);
+
+        document.getElementById("banner-name").textContent = m.name;
+        document.getElementById("banner-amount").textContent = `${m.total} 元`;
+        document.getElementById("banner-detail").textContent = items.join(" + ");
+        bannerEl.classList.remove("hidden");
+      } else {
+        bannerEl.classList.add("hidden");
+      }
+    }
+
+    function selectMember(idx) {
+      selectedIndex = selectedIndex === idx ? null : idx;
+      render();
+    }
+
+    function copyAccount() {
+      const acc = "0000901562162271";
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(acc).then(showToast).catch(() => fallbackCopy(acc));
+      } else {
+        fallbackCopy(acc);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
+      showToast();
+    }
+
+    function showToast() {
+      const toast = document.getElementById("toast");
+      toast.classList.remove("hidden");
+      toast.classList.add("toast-enter");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 2500);
+    }
+
+    render();
+  </script>
+</body>
+</html>

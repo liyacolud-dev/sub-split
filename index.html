@@ -35,7 +35,7 @@
 <body class="min-h-screen py-6 px-4 sm:px-6 flex justify-center items-start">
 
   <main class="w-full max-w-lg space-y-4">
-    <!-- Admin Editor Panel (Hidden unless #admin or triggered) -->
+    <!-- Admin Editor Panel (Protected by password 'admin') -->
     <section id="admin-panel" class="hidden glass-card rounded-2xl p-5 shadow-lg border-2 border-indigo-500 bg-indigo-50/40 space-y-4">
       <div class="flex items-center justify-between border-b border-indigo-100 pb-3">
         <div>
@@ -117,7 +117,7 @@
         </span>
         <div class="flex items-center gap-2">
           <span id="cfg-created-date" class="text-xs font-medium text-slate-500"></span>
-          <button onclick="toggleAdmin(true)" title="開啟設定面板" class="text-slate-300 hover:text-slate-600 transition cursor-pointer p-1">
+          <button onclick="openAdminWithPassword()" title="設定" class="text-slate-300 hover:text-slate-600 transition cursor-pointer p-1">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -227,6 +227,8 @@
   <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-full shadow-lg z-50"></div>
 
   <script>
+    const ADMIN_PASS = "admin";
+
     // 預設初始資料
     const DEFAULT_CONFIG = {
       title: "Spotify & YT Premium 台灣",
@@ -279,8 +281,10 @@
     // 讀取網址參數或使用預設值
     function loadConfigFromUrl() {
       const hash = window.location.hash;
-      if (hash.startsWith("#data=")) {
-        const parsed = decodeState(hash.slice(6));
+      const dataPart = hash.split("&").find(part => part.startsWith("#data=") || part.startsWith("data="));
+      if (dataPart) {
+        const raw = dataPart.startsWith("#data=") ? dataPart.slice(6) : dataPart.slice(5);
+        const parsed = decodeState(raw);
         if (parsed && parsed.members) {
           return { ...DEFAULT_CONFIG, ...parsed };
         }
@@ -376,6 +380,22 @@
       renderAll();
     }
 
+    // 齒輪密碼驗證（密碼：admin）
+    function openAdminWithPassword() {
+      const panel = document.getElementById("admin-panel");
+      if (!panel.classList.contains("hidden")) {
+        toggleAdmin(false);
+        return;
+      }
+      const input = prompt("請輸入設定密碼：");
+      if (input === null) return;
+      if (input === ADMIN_PASS) {
+        toggleAdmin(true);
+      } else {
+        showToast("密碼錯誤");
+      }
+    }
+
     // Admin Editor 邏輯
     function toggleAdmin(show) {
       const panel = document.getElementById("admin-panel");
@@ -452,7 +472,7 @@
       window.history.replaceState(null, "", `#data=${encoded}`);
       selectedIndex = null;
       renderAll();
-      copyText(shareUrl, "已更新畫面並複製「最新分享網址」！可直接貼到群組");
+      copyText(shareUrl, "已更新畫面並複製「最新專屬分享網址」！可直接貼到群組");
     }
 
     function copyAccount() {
